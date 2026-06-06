@@ -1,3 +1,5 @@
+"""Local Hugging Face sentiment model server."""
+
 from typing import List
 
 import torch
@@ -6,6 +8,7 @@ from pydantic import BaseModel
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 app = FastAPI(title="Local Sentiment Model Server")
+MODEL_NAME = "cardiffnlp/twitter-roberta-base-sentiment-latest"
 
 
 class PredictRequest(BaseModel):
@@ -14,15 +17,18 @@ class PredictRequest(BaseModel):
 
 @app.on_event("startup")
 def load_model():
+    """Load the tokenizer and model once when the server starts."""
+
     global model_bundle
-    model_name = "cardiffnlp/twitter-roberta-base-sentiment-latest"
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    model = AutoModelForSequenceClassification.from_pretrained(model_name)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_NAME)
     model.eval()
     model_bundle = {"tokenizer": tokenizer, "model": model}
 
 
 def _predict_one(text: str) -> dict:
+    """Return raw class probabilities for a single text sample."""
+
     tokenizer = model_bundle["tokenizer"]
     model = model_bundle["model"]
 
@@ -46,6 +52,8 @@ def _predict_one(text: str) -> dict:
 
 @app.post("/predict")
 def predict(req: PredictRequest):
+    """Predict sentiment for each input text and shape the response payload."""
+
     results = []
     for index, text in enumerate(req.texts):
         prediction = _predict_one(text)
@@ -61,4 +69,4 @@ def predict(req: PredictRequest):
             }
         )
 
-    return {"model": "cardiffnlp/twitter-roberta-base-sentiment", "results": results}
+    return {"model": MODEL_NAME, "results": results}

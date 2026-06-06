@@ -1,22 +1,24 @@
 services:
+  frontend:
+    build: ./frontend
+    depends_on:
+      - api-server
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
   model-server:
     build: ./model-server
-    container_name: model-server
-    ports:
-      - "9000:9000"
     volumes:
       - hf_cache:/root/.cache/huggingface
     restart: unless-stopped
 
   api-server:
     build: ./api-server
-    container_name: api-server
     depends_on:
       - model-server
     environment:
       MODEL_SERVER_URL: http://model-server:9000/predict
-    ports:
-      - "8000:8000"
     restart: unless-stopped
 
 volumes:

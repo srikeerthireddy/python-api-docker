@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sentiment Flow</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow">Sentiment pipeline demo</p>
+        <h1>Watch comments move through the model, then the API logic.</h1>
+        <p class="lede">
+          Paste a few comments, send them to the backend, and inspect the final labels,
+          probabilities, and sarcasm-aware adjustments in one place.
+        </p>
+      </section>
+
+      <section class="panel composer">
+        <div class="panel-head">
+          <h2>Input comments</h2>
+          <span id="statusPill" class="pill">Ready</span>
+        </div>
+
+        <label class="field">
+          <span>One comment per line</span>
+          <textarea id="commentInput" rows="8" spellcheck="false">Absolutely love this update, the new dashboard is a game changer!
+Worst customer support I've ever dealt with. Three days and no reply.
+Yeah right, this release is "perfect".</textarea>
+        </label>
+
+        <div class="actions">
+          <button id="analyzeButton" type="button">Analyze sentiment</button>
+          <button id="loadSampleButton" class="secondary" type="button">Load sample</button>
+        </div>
+
+        <p class="hint">API endpoint: <code>http://localhost:8000/v1/sentiment</code></p>
+      </section>
+
+      <section class="panel results">
+        <div class="panel-head">
+          <h2>Results</h2>
+          <span class="hint" id="resultMeta">No request yet</span>
+        </div>
+
+        <div id="resultList" class="result-list">
+          <div class="empty-state">Send comments to see the full backend flow.</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
